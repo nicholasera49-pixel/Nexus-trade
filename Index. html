@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexusTrade AI V4 - ULTIMATE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;background:#0b1220;color:#fff}
+header{padding:14px;background:#111827;display:flex;justify-content:space-between;position:sticky;top:0;z-index:20}
+.logo{font-weight:900;color:#facc15}.live{color:#22c55e;font-weight:800}
+.card{background:#111827;margin:12px;padding:16px;border-radius:16px;border:1px solid #1f2937}
+input,select,textarea,button{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0f172a;color:#fff;margin:6px 0}
+.btn{background:#facc15;color:#000;font-weight:800;border:0;cursor:pointer}.btn2{background:#2563eb;color:#fff;border:0;font-weight:700;cursor:pointer}.btn3{background:#22c55e;color:#000;border:0;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#0f172a;padding:12px;border-radius:12px;text-align:center}.stat b{font-size:19px;display:block}
+.BUY{color:#22c55e}.SELL{color:#ef4444}.WAIT{color:#facc15}
+canvas{width:100%;background:#000;border-radius:12px}
+.warn{background:#fef3c7;color:#111;padding:10px;border-radius:10px;font-size:13px}
+.tabs{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#0f172a}.tabs button{white-space:nowrap;padding:10px 14px;border-radius:20px;background:#1e293b;color:#fff;border:0}.tabs button.active{background:#facc15;color:#000;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #1f2937;text-align:left}
+.pill{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.pillB{background:#22c55e;color:#000}.pillS{background:#ef4444;color:#fff}.pillW{background:#facc15;color:#000}
+img{width:100%;border-radius:12px;display:none}
+</style></head><body>
+<header><div class="logo">NEXUSTRADE V4 🏆 ULTIMATE</div><div class="live" id="liveDot">● LIVE</div></header>
+<div style="padding:0 12px"><div class="warn">V4 = Real Binance M1 Gold + Auto SMC + 5 Strategies + Alerts + Journal + Risk Calc. No fake prices. No auto-trading. Education only.</div></div>
+
+<div class="tabs">
+<button class="active" onclick="show('live',this)">Gold M1 + SMC Auto</button>
+<button onclick="show('strat',this)">5 Strategies</button>
+<button onclick="show('calc',this)">Risk + Journal</button>
+<button onclick="show('rec',this)">Recorder + Backtest</button>
+</div>
+
+<!-- LIVE -->
+<div id="live" class="card">
+<h2>🥇 GOLD M1 - Auto SMC Detection</h2>
+<div class="grid"><select id="symbol" onchange="fetchM1()"><option value="PAXGUSDT">GOLD PAXGUSDT</option><option value="BTCUSDT">BTCUSDT</option><option value="ETHUSDT">ETHUSDT</option><option value="SOLUSDT">SOLUSDT</option><option value="EURUSDT">EURUSDT</option></select>
+<select id="tf" onchange="fetchM1()"><option value="1m" selected>M1</option><option value="5m">M5</option><option value="15m">M15</option><option value="1h">H1</option><option value="4h">H4</option></select></div>
+<div class="grid3">
+<div class="stat"><span>Live Price</span><b id="livePrice" style="color:#facc15">--</b></div>
+<div class="stat"><span>Auto Signal</span><b id="autoSignal" class="WAIT">WAIT</b></div>
+<div class="stat"><span>Confidence</span><b id="autoConf">--</b></div>
+</div>
+<div class="grid"><div class="stat"><span>BOS / CHoCH</span><b id="bosTxt">--</b></div><div class="stat"><span>FVG</span><b id="fvgTxt">--</b></div><div class="stat"><span>Liquidity Sweep</span><b id="sweepTxt">--</b></div><div class="stat"><span>Zone</span><b id="zoneTxt">--</b></div></div>
+<canvas id="m1Canvas" width="900" height="360"></canvas>
+<p style="font-size:12px;color:#9ca3af" id="liveTime">--</p>
+<div class="grid"><button class="btn" onclick="fetchM1()">🔄 REFRESH</button><button class="btn2" onclick="autoToggle()">⏱️ AUTO: OFF</button></div>
+<button class="btn3" onclick="alertToggle()">🔔 PRICE ALERT: OFF</button>
+<label>Alert Price (Gold)</label><input id="alertPrice" type="number" placeholder="e.g. 2650">
+<label>Upload Screenshot (Optional - for manual confirmation)</label><input type="file" accept="image/*" onchange="previewImg(event)"><img id="chartImg">
+<div id="smcDetail"></div>
+</div>
+
+<!-- STRATEGIES -->
+<div id="strat" class="card" style="display:none">
+<h2>5 Strategies - Auto Vote from Real M1</h2>
+<p>Auto-calculated from live M1 candles. You can also override manually.</p>
+<div id="stratGrid" class="grid"></div>
+<button class="btn" onclick="calcCombined()">CALCULATE FINAL COMBINED →</button>
+<div id="combinedResult"></div>
+<h3>News / Session Filter</h3>
+<select id="session"><option>London Session</option><option>New York Session</option><option>Asian Session</option><option>News Time - WAIT</option></select>
+<label>Spread / Notes</label><input id="sessNote" placeholder="e.g. High spread, news in 10min = WAIT">
+</div>
+
+<!-- RISK + JOURNAL -->
+<div id="calc" class="card" style="display:none">
+<h2>Risk Calculator + Trade Journal</h2>
+<label>Balance ($)</label><input id="bal" type="number" value="100">
+<label>Risk %</label><input id="riskPct" type="number" value="1">
+<label>Entry</label><input id="calcEntry" type="number" placeholder="Auto from live or type">
+<label>Stop Loss</label><input id="calcSL" type="number" placeholder="Auto from live or type">
+<label>Take Profit</label><input id="calcTP" type="number" placeholder="Auto from live or type">
+<button class="btn2" onclick="calcRisk()">CALCULATE LOT / SIZE</button><div id="riskResult"></div>
+<hr>
+<h3>📓 Journal - Save This Trade</h3>
+<input id="jPair" placeholder="Pair: GOLD">
+<input id="jResult" placeholder="Result: WIN / LOSS / BE">
+<button class="btn3" onclick="saveJournal()">SAVE TO JOURNAL</button>
+<div id="journalList"></div>
+<button onclick="exportJournal()">Export Journal CSV</button>
+</div>
+
+<!-- RECORDER -->
+<div id="rec" class="card" style="display:none">
+<h2>Recorder + Replay + Backtest</h2>
+<button class="btn2" onclick="addToRecorder()">+ ADD LIVE GOLD TO RECORDER</button>
+<button class="btn" onclick="startReplay()">▶️ REPLAY</button>
+<button onclick="exportData()">⬇️ EXPORT RECORDER CSV</button>
+<canvas id="recCanvas" width="900" height="260"></canvas>
+<div id="recList"></div>
+<hr><h3>Backtest on Recorded Gold</h3>
+<button class="btn2" onclick="runBacktest()">RUN BACKTEST ON RECORDED + M1</button>
+<div id="btResult"></div><table><thead><tr><th>#</th><th>Signal</th><th>Entry</th><th>Result</th></tr></thead><tbody id="btTable"></tbody></table>
+</div>
+<div class="card" style="font-size:12px;color:#9ca3af">V4 Ultimate: All signals are from REAL Binance candles. If candles are unclear = WAIT. Never trade with money you can't lose. No strategy is profitable without backtest.</div>
+
+<script>
+let candles=[],lastKlines=[],autoInt=null,autoOn=false,alertOn=false,journal=JSON.parse(localStorage.getItem('nx_journal')||'[]');
+function show(id,btn){document.querySelectorAll('.card').forEach(c=>c.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function previewImg(e){let r=new FileReader();r.onload=x=>{let im=document.getElementById('chartImg');im.src=x.target.result;im.style.display='block'};r.readAsDataURL(e.target.files[0])}
+async function fetchM1(){
+let sym=document.getElementById('symbol').value,tf=document.getElementById('tf').value;
+try{
+let r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=50`);let d=await r.json();lastKlines=d;
+let last=d[d.length-1],close=parseFloat(last[4]),open=parseFloat(last[1]);
+document.getElementById('livePrice').textContent='$'+close.toFixed(2);
+document.getElementById('liveTime').textContent='Updated '+new Date().toLocaleTimeString()+' | '+sym+' | '+tf+' | Binance';
+document.getElementById('calcEntry').value=close.toFixed(2);
+autoSMC(d); drawM1(d); checkAlert(close);
+}catch(e){alert('No internet / Binance blocked. Try refresh or VPN.')}
+}
+function autoSMC(d){
+let closes=d.map(k=>parseFloat(k[4])), highs=d.map(k=>parseFloat(k[2])), lows=d.map(k=>parseFloat(k[3]));
+let lastClose=closes[closes.length-1], prevHigh=Math.max(...highs.slice(-20,-1)), prevLow=Math.min(...lows.slice(-20,-1));
+let bos = lastClose>prevHigh ? 'BOS BULLISH ✅' : lastClose<prevLow ? 'BOS BEARISH ✅' : 'No BOS';
+let choch = closes[closes.length-2]<prevLow && lastClose>prevLow ? 'CHoCH BULLISH' : closes[closes.length-2]>prevHigh && lastClose<prevHigh ? 'CHoCH BEARISH' : 'No CHoCH';
+let sweep = lows[lows.length-1]<prevLow && last
